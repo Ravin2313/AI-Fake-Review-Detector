@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Fake Review Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>AI Fake Review Detector</h1>
+            </div>
+            <p class="tagline">Powered by Machine Learning + Gemini AI</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Input Section -->
+            <div class="input-section card">
+                <h2><i class="fas fa-edit"></i> Analyze Review</h2>
+                
+                <div class="form-group">
+                    <label for="category">Product Category (Optional)</label>
+                    <select id="category" class="input-field">
+                        <option value="">Select Category</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Books">Books</option>
+                        <option value="Home_and_Kitchen">Home & Kitchen</option>
+                        <option value="Clothing">Clothing & Shoes</option>
+                        <option value="Sports">Sports & Outdoors</option>
+                        <option value="Toys">Toys & Games</option>
+                        <option value="Pet_Supplies">Pet Supplies</option>
+                        <option value="Tools">Tools & Home Improvement</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="review">Review Text</label>
+                    <textarea 
+                        id="review" 
+                        class="input-field" 
+                        rows="6" 
+                        placeholder="Enter product review here...&#10;&#10;Example: 'I bought this laptop 3 months ago. Battery life is great, around 8 hours. Screen quality is excellent but speakers could be better. Overall very satisfied!'"
+                    ></textarea>
+                    <div class="char-count">
+                        <span id="charCount">0</span> characters
+                    </div>
+                </div>
+
+                <button id="analyzeBtn" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Analyze Review
+                </button>
+
+                <div class="quick-tests">
+                    <p>Quick Test:</p>
+                    <button class="btn-small btn-test" data-type="fake">Fake Example</button>
+                    <button class="btn-small btn-test" data-type="real">Real Example</button>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" class="results-section card" style="display: none;">
+                <h2><i class="fas fa-chart-bar"></i> Analysis Results</h2>
+                
+                <!-- Credibility Score (NEW!) -->
+                <div class="credibility-section">
+                    <h3><i class="fas fa-shield-alt"></i> Credibility Score</h3>
+                    <div class="credibility-display">
+                        <div class="score-circle">
+                            <svg class="score-ring" width="200" height="200">
+                                <circle class="score-ring-bg" cx="100" cy="100" r="85" />
+                                <circle id="scoreRing" class="score-ring-fill" cx="100" cy="100" r="85" />
+                            </svg>
+                            <div class="score-content">
+                                <div id="credibilityScore" class="score-number">0</div>
+                                <div class="score-label">/ 100</div>
+                                <div id="credibilityRating" class="score-stars"></div>
+                            </div>
+                        </div>
+                        <div class="score-info">
+                            <div id="credibilityVerdict" class="verdict-badge"></div>
+                            <p id="credibilityInterpretation" class="interpretation-text"></p>
+                        </div>
+                    </div>
+                    
+                    <!-- Score Breakdown -->
+                    <div class="score-breakdown">
+                        <h4>Score Breakdown</h4>
+                        <div class="breakdown-item">
+                            <div class="breakdown-label">
+                                <i class="fas fa-brain"></i> ML Confidence
+                            </div>
+                            <div class="breakdown-bar-container">
+                                <div id="mlBar" class="breakdown-bar"></div>
+                            </div>
+                            <span id="mlScore" class="breakdown-score">0/40</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <div class="breakdown-label">
+                                <i class="fas fa-robot"></i> AI Authenticity
+                            </div>
+                            <div class="breakdown-bar-container">
+                                <div id="aiBar" class="breakdown-bar"></div>
+                            </div>
+                            <span id="aiScore" class="breakdown-score">0/25</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <div class="breakdown-label">
+                                <i class="fas fa-check-circle"></i> Plausibility
+                            </div>
+                            <div class="breakdown-bar-container">
+                                <div id="plausBar" class="breakdown-bar"></div>
+                            </div>
+                            <span id="plausScore" class="breakdown-score">0/15</span>
+                        </div>
+                        <div class="breakdown-item">
+                            <div class="breakdown-label">
+                                <i class="fas fa-file-alt"></i> Review Quality
+                            </div>
+                            <div class="breakdown-bar-container">
+                                <div id="qualityBar" class="breakdown-bar"></div>
+                            </div>
+                            <span id="qualityScore" class="breakdown-score">0/20</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Prediction Badge -->
+                <div id="predictionBadge" class="prediction-badge"></div>
+
+                <!-- Confidence Meter -->
+                <div class="confidence-section">
+                    <h3>Confidence Score</h3>
+                    <div class="confidence-bar">
+                        <div id="confidenceBar" class="confidence-fill"></div>
+                    </div>
+                    <div class="confidence-labels">
+                        <span>0%</span>
+                        <span id="confidenceValue">0%</span>
+                        <span>100%</span>
+                    </div>
+                </div>
+
+                <!-- Probability Breakdown -->
+                <div class="probability-section">
+                    <div class="prob-item">
+                        <div class="prob-label">
+                            <i class="fas fa-times-circle"></i> Fake Probability
+                        </div>
+                        <div class="prob-bar">
+                            <div id="fakeBar" class="prob-fill fake"></div>
+                        </div>
+                        <span id="fakeProb" class="prob-value">0%</span>
+                    </div>
+                    <div class="prob-item">
+                        <div class="prob-label">
+                            <i class="fas fa-check-circle"></i> Real Probability
+                        </div>
+                        <div class="prob-bar">
+                            <div id="realBar" class="prob-fill real"></div>
+                        </div>
+                        <span id="realProb" class="prob-value">0%</span>
+                    </div>
+                </div>
+
+                <!-- AI Insights -->
+                <div id="aiInsights" class="ai-insights" style="display: none;">
+                    <h3><i class="fas fa-brain"></i> AI Insights</h3>
+                    
+                    <div class="insight-card">
+                        <h4><i class="fas fa-lightbulb"></i> Explanation</h4>
+                        <p id="explanation"></p>
+                    </div>
+
+                    <div class="insight-card">
+                        <h4><i class="fas fa-robot"></i> AI Detection</h4>
+                        <p id="aiDetection"></p>
+                    </div>
+
+                    <div class="insight-card" id="plausibilityCard" style="display: none;">
+                        <h4><i class="fas fa-balance-scale"></i> Plausibility Check</h4>
+                        <p id="plausibility"></p>
+                    </div>
+                </div>
+
+                <button id="analyzeAnother" class="btn btn-secondary">
+                    <i class="fas fa-redo"></i> Analyze Another Review
+                </button>
+            </div>
+            
+            <!-- AI Chatbot Assistant -->
+            <div class="chatbot-container">
+                <button id="chatbotToggle" class="chatbot-toggle">
+                    <i class="fas fa-comments"></i>
+                    <span class="chat-badge" id="chatBadge" style="display: none;">1</span>
+                </button>
+                
+                <div id="chatbotWindow" class="chatbot-window" style="display: none;">
+                    <div class="chatbot-header">
+                        <div class="chatbot-title">
+                            <i class="fas fa-robot"></i>
+                            <span>AI Assistant</span>
+                        </div>
+                        <button id="chatbotClose" class="chatbot-close">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div id="chatMessages" class="chat-messages">
+                        <div class="chat-message bot-message">
+                            <div class="message-avatar">🤖</div>
+                            <div class="message-content">
+                                <p>👋 Hi! I'm your AI assistant for fake review detection.</p>
+                                <p>Ask me anything like:</p>
+                                <ul>
+                                    <li>"How do I spot fake reviews?"</li>
+                                    <li>"What is credibility score?"</li>
+                                    <li>"Explain my results"</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input-container">
+                        <input 
+                            type="text" 
+                            id="chatInput" 
+                            class="chat-input" 
+                            placeholder="Ask me anything..."
+                            autocomplete="off"
+                        />
+                        <button id="chatSend" class="chat-send-btn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyzing review...</p>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorMessage" class="error-message" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="errorText"></span>
+            </div>
+        </main>
+
+        <!-- Features Section -->
+        <section class="features">
+            <h2>Features</h2>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <i class="fas fa-brain"></i>
+                    <h3>ML-Powered</h3>
+                    <p>XGBoost classifier with 85-90% accuracy</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Probability Scoring</h3>
+                    <p>Confidence scores instead of binary output</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-robot"></i>
+                    <h3>AI Detection</h3>
+                    <p>Identifies AI-generated reviews</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-comments"></i>
+                    <h3>Explainable AI</h3>
+                    <p>Understand why a review is flagged</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2024 AI Fake Review Detector | Powered by XGBoost + Gemini 2.5 Flash</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
