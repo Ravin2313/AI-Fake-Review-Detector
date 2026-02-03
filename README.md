@@ -560,6 +560,8 @@ CMD ["python", "app.py"]
 
 MIT License - feel free to use for personal or commercial projects.
 
+See [LICENSE](LICENSE) file for details.
+
 ---
 
 ## 🙏 Acknowledgments
@@ -571,16 +573,33 @@ MIT License - feel free to use for personal or commercial projects.
 
 ---
 
-## 📞 Support
+## 📞 Support & Contact
+
+**Developer:** Ravin2313  
+**Email:** ravindrashriwas2313@gmail.com  
+**GitHub:** [@Ravin2313](https://github.com/Ravin2313)
 
 For issues or questions:
 1. Check this README
 2. Review troubleshooting section
 3. Test with example reviews
 4. Use AI chatbot for help
+5. Open an issue on GitHub
 
 ---
 
-**Made with ❤️ using XGBoost + Gemini AI + Flask**
+## 🤝 Contributing
+
+Contributions are welcome! Feel free to:
+- Report bugs
+- Suggest new features
+- Submit pull requests
+- Improve documentation
+
+---
+
+**Made with ❤️ by Ravin2313**
+
+**Technologies:** XGBoost + Gemini AI + Flask + Python
 
 **🎉 Ready to detect fake reviews with 85-90% accuracy! 🚀**
