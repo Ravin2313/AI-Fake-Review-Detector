@@ -7,6 +7,14 @@ app = Flask(__name__)
 CORS(app)  # Enable CORS for frontend
 analyzer = ReviewAnalyzer(use_gemini=True)
 
+
+def _json_object():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return None
+    return data
+
+
 @app.route('/')
 def index():
     """Serve frontend"""
@@ -20,12 +28,15 @@ def health():
 @app.route('/analyze', methods=['POST'])
 def analyze():
     """Analyze a single review"""
-    data = request.json
-    
-    if 'review' not in data:
+    data = _json_object()
+
+    if data is None:
+        return jsonify({'error': 'JSON object required'}), 400
+
+    review_text = data.get('review')
+    if not isinstance(review_text, str) or not review_text.strip():
         return jsonify({'error': 'Review text required'}), 400
-    
-    review_text = data['review']
+
     category = data.get('category', None)
     
     result = analyzer.analyze_review(review_text, category)
@@ -34,13 +45,17 @@ def analyze():
 @app.route('/batch-analyze', methods=['POST'])
 def batch_analyze():
     """Analyze multiple reviews"""
-    data = request.json
-    
-    if 'reviews' not in data:
+    data = _json_object()
+
+    if data is None:
+        return jsonify({'error': 'JSON object required'}), 400
+
+    reviews = data.get('reviews')
+    if not isinstance(reviews, list):
         return jsonify({'error': 'Reviews array required'}), 400
-    
+
     import pandas as pd
-    df = pd.DataFrame(data['reviews'])
+    df = pd.DataFrame(reviews)
     results = analyzer.analyze_batch(df)
     
     return jsonify(results.to_dict('records'))
@@ -51,12 +66,15 @@ def chat():
     from chatbot_assistant import get_chatbot
     from datetime import datetime
     
-    data = request.json
-    
-    if 'message' not in data:
+    data = _json_object()
+
+    if data is None:
+        return jsonify({'error': 'JSON object required'}), 400
+
+    user_message = data.get('message')
+    if not isinstance(user_message, str) or not user_message.strip():
         return jsonify({'error': 'Message required'}), 400
-    
-    user_message = data['message']
+
     context = data.get('context', None)
     
     chatbot = get_chatbot()
